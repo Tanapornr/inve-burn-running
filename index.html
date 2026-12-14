@@ -770,6 +770,56 @@
     .contact-card { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: center; padding: 20px; }
     .help-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 
+    /* Season 2 status bar: always-visible dates and current system state. */
+    .event-status-shell {
+      position: relative;
+      z-index: 12;
+      padding: 16px 0;
+      color: #fff;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,125,31,.42), transparent 30%),
+        linear-gradient(120deg, #00153b 0%, #002d70 58%, #073f8d 100%);
+      box-shadow: 0 12px 28px rgba(0,31,85,.16);
+    }
+    .event-status-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
+    .event-status-title { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 18px; }
+    .event-status-summary {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border: 1px solid rgba(255,255,255,.3); border-radius: 999px;
+      background: rgba(255,255,255,.12); font-size: 14px; font-weight: 800;
+    }
+    .event-status-summary::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #66e79a; box-shadow: 0 0 0 4px rgba(102,231,154,.14); }
+    .event-timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .event-window {
+      position: relative; min-width: 0; padding: 13px 14px 13px 48px;
+      border: 1px solid rgba(255,255,255,.18); border-radius: 15px;
+      background: rgba(255,255,255,.09); backdrop-filter: blur(8px);
+    }
+    .event-window::before {
+      content: attr(data-step); position: absolute; left: 13px; top: 14px;
+      width: 25px; height: 25px; display: grid; place-items: center;
+      border-radius: 50%; color: var(--navy); background: #fff; font-weight: 950;
+    }
+    .event-window strong { display: block; font-size: 15px; }
+    .event-window small { display: block; margin-top: 2px; color: rgba(255,255,255,.8); font-size: 13px; line-height: 1.4; }
+    .event-window-state { display: inline-flex; margin-top: 7px; padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 900; background: rgba(255,255,255,.15); }
+    .event-window[data-state="open"] { border-color: rgba(105,244,157,.75); background: rgba(26,152,82,.28); }
+    .event-window[data-state="open"] .event-window-state { color: #063d20; background: #76efaa; }
+    .event-window[data-state="upcoming"] .event-window-state { color: #663b00; background: #ffd37a; }
+    .event-window[data-state="closed"] { opacity: .74; }
+    .event-window[data-state="closed"] .event-window-state { color: #4b566a; background: #dce3ee; }
+    .system-assurance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; }
+    .assurance-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 12px;
+      border: 1px solid #d9e4f2; border-radius: 14px; background: #f8fbff;
+      color: #17325f; font-size: 14px; line-height: 1.45; font-weight: 750;
+    }
+    .assurance-item span { flex: 0 0 auto; font-size: 20px; }
+    .run-form[aria-busy="true"] { opacity: .92; }
+    .run-form[aria-busy="true"] .run-step-section { background: #f8fbff; }
+    .run-submit-button:disabled { transform: none; box-shadow: none; cursor: wait; }
+    :focus-visible { outline: 3px solid rgba(255,101,31,.38); outline-offset: 3px; }
+
     @media (max-width: 1200px) {
       .container { width: min(100% - 36px, 1100px); }
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
@@ -840,6 +890,14 @@
       .run-upload-overlay-card { padding: 26px 20px; }
       .run-upload-overlay h2 { font-size: 25px; }
       .run-upload-overlay p { font-size: 17px; }
+      .event-status-shell { padding: 13px 0 14px; }
+      .event-status-head { align-items: flex-start; margin-bottom: 10px; }
+      .event-status-title { font-size: 16px; }
+      .event-status-summary { font-size: 12px; padding: 6px 9px; text-align: right; }
+      .event-timeline { display: flex; gap: 9px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 3px; scrollbar-width: none; }
+      .event-timeline::-webkit-scrollbar { display: none; }
+      .event-window { flex: 0 0 min(82vw, 300px); scroll-snap-align: start; min-height: 105px; }
+      .system-assurance { grid-template-columns: 1fr; }
       .home-goal-rankings { padding: 12px; }
       .panel-body { padding: 20px 16px; }
       .reward-box { padding: 7px; border-radius: 16px; }
@@ -994,6 +1052,8 @@
       .stats-grid { grid-template-columns: 1fr; }
       .brand-text { font-size: 16px; }
       .brand-text small { font-size: 14px; }
+      .event-status-head { display: grid; }
+      .event-status-summary { justify-self: start; text-align: left; }
     }
   </style>
 </head>
@@ -1027,6 +1087,32 @@
       </div>
     </div>
   </header>
+
+  <section class="event-status-shell" aria-label="กำหนดการกิจกรรม">
+    <div class="container">
+      <div class="event-status-head">
+        <div class="event-status-title"><span>🔥</span><span>สถานะกิจกรรม Season 2</span></div>
+        <div class="event-status-summary" id="eventStatusSummary">กำลังตรวจสอบสถานะระบบ</div>
+      </div>
+      <div class="event-timeline">
+        <article class="event-window" id="registrationWindowCard" data-step="1" data-state="upcoming">
+          <strong>ลงทะเบียนเข้าร่วม</strong>
+          <small>23–27 พฤศจิกายน 2569</small>
+          <span class="event-window-state" id="registrationWindowState">กำลังตรวจสอบ</span>
+        </article>
+        <article class="event-window" id="runPeriodWindowCard" data-step="2" data-state="upcoming">
+          <strong>เดินหรือวิ่งสะสมระยะ</strong>
+          <small>1–24 ธันวาคม 2569</small>
+          <span class="event-window-state" id="runPeriodWindowState">กำลังตรวจสอบ</span>
+        </article>
+        <article class="event-window" id="uploadWindowCard" data-step="3" data-state="upcoming">
+          <strong>อัปโหลดรูปหลักฐาน</strong>
+          <small>1 ธ.ค. 00:00 – 24 ธ.ค. 23:59 น. (เวลาไทย)</small>
+          <span class="event-window-state" id="uploadWindowState">กำลังตรวจสอบ</span>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <main>
     <section id="homePage" class="page active">
@@ -1066,7 +1152,7 @@
             <ul class="check-list">
               <li>กิจกรรมนี้สำหรับพนักงาน INVE ทุกคน เปิดรับลงทะเบียน วันที่ 23 - 27 พฤศจิกายน 2569</li>
               <li>ระบบจะปิดรับสมัครอัตโนมัติเมื่อพ้นช่วงเวลารับสมัคร</li>
-              <li>สะสมระยะการวิ่ง ตั้งแต่วันที่ 1 - 20 ธันวาคม 2569</li>
+              <li>สะสมระยะและส่งรูปหลักฐานได้ตั้งแต่ 1 ธันวาคม ถึง 24 ธันวาคม 2569 เวลา 23:59 น. (เวลาไทย)</li>
               <li>ระยะทางมีให้เลือก 15 กิโลเมตร และ 30 กิโลเมตร</li>
               <li>ผู้เข้าร่วมกิจกรรมต้องบันทึกระยะทางการวิ่งผ่านแอปหรืออุปกรณ์ที่รองรับ เช่น Strava, Garmin, Apple Health, Google Fit หรือแอปพลิเคชันอื่น ๆ ที่สามารถแสดงข้อมูลการวิ่งได้</li>
               <li>ระยะทางจะถูกนับเฉพาะกิจกรรมวิ่ง หรือเดินเท่านั้น ไม่นับรวมกิจกรรมอื่น</li>
@@ -1074,6 +1160,7 @@
               <li>ห้ามวิ่งที่ลู่วิ่ง ต้องมีรูปเส้นทางแบบแผนที่มากับระยะทางตอนส่งข้อมูลด้วย</li>
               <li>ผู้ที่มีระยะสะสมครบตามที่กำหนด จะได้รับรางวัลตามที่ระบุไว้</li>
             </ul>
+            <p class="notice"><strong>อัปเดตกำหนดการ</strong> ปิดรับสะสมระยะและส่งรูปวันที่ 24 ธันวาคม 2569 เวลา 23:59 น. (เวลาไทย) โปสเตอร์ด้านล่างเป็นฉบับก่อนขยายเวลา</p>
             <div class="reward-box">
               <img class="reward-poster" src="assets/reward-exclusive.jpg" alt="โปสเตอร์ INVE BURN RUNNING 2026 SEASON 2 ระยะ 15 และ 30 กิโลเมตร">
               <img class="reward-poster" src="assets/season2-rules.jpg" alt="กติกา INVE BURN RUNNING 2026 SEASON 2">
@@ -1092,7 +1179,7 @@
             <ul class="check-list">
               <li>กิจกรรมนี้สำหรับพนักงาน INVE ทุกคน เปิดรับลงทะเบียน วันที่ 23 - 27 พฤศจิกายน 2569</li>
               <li>ระบบจะปิดรับสมัครอัตโนมัติเมื่อพ้นช่วงเวลารับสมัคร</li>
-              <li>สะสมระยะการวิ่ง ตั้งแต่วันที่ 1 - 20 ธันวาคม 2569</li>
+              <li>สะสมระยะและส่งรูปหลักฐานได้ตั้งแต่ 1 ธันวาคม ถึง 24 ธันวาคม 2569 เวลา 23:59 น. (เวลาไทย)</li>
               <li>ระยะทางมีให้เลือก 15 กิโลเมตร และ 30 กิโลเมตร</li>
               <li>ผู้เข้าร่วมกิจกรรมต้องบันทึกระยะทางการวิ่งผ่านแอปหรืออุปกรณ์ที่รองรับ เช่น Strava, Garmin, Apple Health, Google Fit หรือแอปพลิเคชันอื่น ๆ ที่สามารถแสดงข้อมูลการวิ่งได้</li>
               <li>ระยะทางจะถูกนับเฉพาะกิจกรรมวิ่ง หรือเดินเท่านั้น ไม่นับรวมกิจกรรมอื่น</li>
@@ -1100,6 +1187,7 @@
               <li>ห้ามวิ่งที่ลู่วิ่ง ต้องมีรูปเส้นทางแบบแผนที่มากับระยะทางตอนส่งข้อมูลด้วย</li>
               <li>ผู้ที่มีระยะสะสมครบตามที่กำหนด จะได้รับรางวัลตามที่ระบุไว้</li>
             </ul>
+            <p class="notice"><strong>อัปเดตกำหนดการ</strong> ปิดรับสะสมระยะและส่งรูปวันที่ 24 ธันวาคม 2569 เวลา 23:59 น. (เวลาไทย) โปสเตอร์ด้านล่างเป็นฉบับก่อนขยายเวลา</p>
             <div class="reward-box">
               <img class="reward-poster" src="assets/reward-exclusive.jpg" alt="โปสเตอร์ INVE BURN RUNNING 2026 SEASON 2 ระยะ 15 และ 30 กิโลเมตร">
               <img class="reward-poster" src="assets/season2-rules.jpg" alt="กติกา INVE BURN RUNNING 2026 SEASON 2">
@@ -1336,6 +1424,11 @@
               <button class="btn btn-orange run-submit-button" id="runSubmitBtn" type="submit">บันทึกผลการวิ่ง</button>
               <p class="run-submit-hint">หลังจากกดแล้ว กรุณารอจนเห็นคำว่า “บันทึกสำเร็จ”</p>
             </form>
+            <div class="system-assurance" aria-label="ระบบป้องกันการบันทึกซ้ำ">
+              <div class="assurance-item"><span>🛡️</span><div>กดบันทึกเพียงครั้งเดียว ระบบล็อกปุ่มจนตรวจสอบเสร็จ</div></div>
+              <div class="assurance-item"><span>🔁</span><div>หากเน็ตสะดุด ระบบใช้รหัสรายการเดิมและไม่เพิ่มข้อมูลซ้ำ</div></div>
+              <div class="assurance-item"><span>📷</span><div>รองรับ JPG, PNG, WEBP, HEIC/HEIF ไม่เกิน 5 MB</div></div>
+            </div>
           </div>
         </section>
 
@@ -1517,7 +1610,7 @@
     <div class="modal-card deadline-modal-card">
       <div class="deadline-modal-icon" id="runSubmissionWindowModalIcon">⏰</div>
       <h2 id="runSubmissionWindowModalTitle">วันนี้เป็นวันสุดท้ายของการอัปโหลดผลวิ่ง</h2>
-      <p id="runSubmissionWindowModalMessage">กรุณาบันทึกผลและรูปหลักฐานให้เรียบร้อยภายในวันที่ 20 ธันวาคม 2569 เวลา 23.59 น.</p>
+      <p id="runSubmissionWindowModalMessage">กรุณาบันทึกผลและรูปหลักฐานให้เรียบร้อยภายในวันที่ 24 ธันวาคม 2569 เวลา 23.59 น.</p>
       <div class="modal-actions">
         <button class="btn btn-navy" type="button" data-run-window-close>รับทราบ</button>
       </div>
@@ -1553,6 +1646,7 @@
     const DASHBOARD_CACHE_KEY = "inveBurnS2Reset2DashboardCache";
     const EMPLOYEES_CACHE_KEY = "inveBurnS2Reset2EmployeesCache";
     const SEASON2_REGISTRATIONS_KEY = "inveBurnS2Reset2Registrations";
+    const RUN_UPLOAD_LEDGER_KEY = "inveBurnS2RunUploadLedgerV1";
     const CACHE_TTL = 6 * 60 * 60 * 1000;
     const INACTIVITY_LIMIT_MS = 15 * 60 * 1000;
     const GOAL_DISTANCES = [15, 30];
@@ -1561,9 +1655,9 @@
     const REGISTRATION_START = new Date("2026-11-23T00:00:00+07:00");
     const REGISTRATION_END = new Date("2026-11-27T23:59:59+07:00");
     const RUN_SUBMISSION_START = new Date("2026-12-01T00:00:00+07:00");
-    const RUN_SUBMISSION_FINAL_DAY = new Date("2026-12-20T00:00:00+07:00");
-    const RUN_SUBMISSION_END = new Date("2026-12-20T23:59:59.999+07:00");
-    const RUN_SUBMISSION_DEADLINE_TEXT = "วันที่ 20 ธันวาคม 2569 เวลา 23.59 น.";
+    const RUN_SUBMISSION_FINAL_DAY = new Date("2026-12-24T00:00:00+07:00");
+    const RUN_SUBMISSION_END = new Date("2026-12-24T23:59:59.999+07:00");
+    const RUN_SUBMISSION_DEADLINE_TEXT = "วันที่ 24 ธันวาคม 2569 เวลา 23.59 น.";
     let runSubmissionWasOpen = null;
 
     const distanceChoices = [
@@ -1740,6 +1834,15 @@
         button.disabled = false;
         if (button.dataset.originalText) button.textContent = button.dataset.originalText;
       }
+    }
+
+    function setRunFormBusy(busy) {
+      const form = document.getElementById("runForm");
+      if (form) form.setAttribute("aria-busy", String(Boolean(busy)));
+      ["runImage", "runDistance", "runDate", "runNote"].forEach(id => {
+        const control = document.getElementById(id);
+        if (control) control.disabled = Boolean(busy) || !isRunSubmissionOpen();
+      });
     }
 
     function setRunUploadOverlay(mode, title, message) {
@@ -2272,6 +2375,28 @@
         Number(distance || 0),
         date || ""
       ].join("|");
+    }
+
+    function readRunUploadLedger() {
+      try {
+        const ledger = JSON.parse(localStorage.getItem(RUN_UPLOAD_LEDGER_KEY) || "{}") || {};
+        const cutoff = Date.now() - (7 * 24 * 60 * 60 * 1000);
+        return Object.fromEntries(Object.entries(ledger).filter(([, item]) => Number(item?.updatedAt || 0) >= cutoff));
+      } catch {
+        return {};
+      }
+    }
+
+    function getRunUploadLedgerItem(fingerprint) {
+      return readRunUploadLedger()[hashRunFingerprint(fingerprint)] || null;
+    }
+
+    function saveRunUploadLedgerItem(fingerprint, patch = {}) {
+      const key = hashRunFingerprint(fingerprint);
+      const ledger = readRunUploadLedger();
+      ledger[key] = { ...(ledger[key] || {}), ...patch, fingerprintKey: key, updatedAt: Date.now() };
+      localStorage.setItem(RUN_UPLOAD_LEDGER_KEY, JSON.stringify(ledger));
+      return ledger[key];
     }
 
     function codeMatches(left, right) {
@@ -2945,6 +3070,44 @@
       return now >= REGISTRATION_START && now <= REGISTRATION_END;
     }
 
+    function getEventWindowState(now, start, end) {
+      if (now < start) return "upcoming";
+      if (now > end) return "closed";
+      return "open";
+    }
+
+    function getEventWindowLabel(state, now, start, end) {
+      if (state === "closed") return "ปิดแล้ว";
+      const target = state === "upcoming" ? start : end;
+      const remainingMs = Math.max(0, target.getTime() - now.getTime());
+      const days = Math.floor(remainingMs / 86400000);
+      const hours = Math.max(1, Math.ceil((remainingMs % 86400000) / 3600000));
+      if (state === "upcoming") return days > 0 ? `เริ่มใน ${days} วัน` : `เริ่มใน ${hours} ชม.`;
+      return days > 0 ? `เปิดอยู่ · เหลือ ${days} วัน` : `เปิดอยู่ · เหลือ ${hours} ชม.`;
+    }
+
+    function updateEventScheduleUi(now = new Date()) {
+      const windows = [
+        { card: "registrationWindowCard", state: "registrationWindowState", start: REGISTRATION_START, end: REGISTRATION_END },
+        { card: "runPeriodWindowCard", state: "runPeriodWindowState", start: RUN_SUBMISSION_START, end: RUN_SUBMISSION_END },
+        { card: "uploadWindowCard", state: "uploadWindowState", start: RUN_SUBMISSION_START, end: RUN_SUBMISSION_END }
+      ];
+      windows.forEach(item => {
+        const state = getEventWindowState(now, item.start, item.end);
+        const card = document.getElementById(item.card);
+        const label = document.getElementById(item.state);
+        if (card) card.dataset.state = state;
+        if (label) label.textContent = getEventWindowLabel(state, now, item.start, item.end);
+      });
+      const summary = document.getElementById("eventStatusSummary");
+      if (!summary) return;
+      if (isRegistrationOpen(now)) summary.textContent = "กำลังเปิดรับลงทะเบียน";
+      else if (isRunSubmissionOpen(now)) summary.textContent = "กำลังเปิดรับผลวิ่งและรูปหลักฐาน";
+      else if (now < REGISTRATION_START) summary.textContent = "กิจกรรมยังไม่เริ่ม";
+      else if (now < RUN_SUBMISSION_START) summary.textContent = "ลงทะเบียนปิดแล้ว · รอเริ่มวิ่ง 1 ธ.ค.";
+      else summary.textContent = "กิจกรรมสิ้นสุดแล้ว";
+    }
+
     function getRegistrationWindowMessage(now = new Date()) {
       if (now > REGISTRATION_END) return "เลยเวลารับสมัครแล้ว ระบบปิดรับสมัครลงทะเบียนอัตโนมัติ";
       if (now < REGISTRATION_START) return "ยังไม่ถึงช่วงรับสมัคร ระบบเปิดรับสมัครวันที่ 23 - 27 พฤศจิกายน 2569";
@@ -3036,7 +3199,7 @@
       }
       ["runImage", "runDistance", "runDate", "runNote"].forEach(id => {
         const control = document.getElementById(id);
-        if (control) control.disabled = !isOpen;
+        if (control) control.disabled = !isOpen || appState.isUploadingRun;
       });
       const submitButton = document.getElementById("runSubmitBtn");
       if (submitButton && !appState.isUploadingRun) {
@@ -3048,6 +3211,7 @@
 
     function refreshRunSubmissionWindow() {
       const now = new Date();
+      updateEventScheduleUi(now);
       const isOpen = updateRunSubmissionWindowUi(now);
       if (runSubmissionWasOpen === true && !isOpen) showRunSubmissionWindowModal(now);
       runSubmissionWasOpen = isOpen;
@@ -3931,6 +4095,7 @@
       appState.pendingRunUpload = null;
       appState.preparedRunImage = null;
       setButtonLoading(document.getElementById("runSubmitBtn"), false);
+      setRunFormBusy(false);
       const preview = document.getElementById("runPreview");
       if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
       preview.dataset.objectUrl = "";
@@ -4054,16 +4219,28 @@
       }
       const note = document.getElementById("runNote").value;
       const fingerprint = createRunFormFingerprint({ code: appState.currentUser.code, file, distance, date: runDate, note });
-      const pending = appState.pendingRunUpload?.fingerprint === fingerprint ? appState.pendingRunUpload : null;
+      const ledgerItem = getRunUploadLedgerItem(fingerprint);
+      const completedInRuns = ledgerItem?.id && appState.runs.some(run => String(run.id || "") === String(ledgerItem.id));
+      if (ledgerItem?.status === "success" || completedInRuns) {
+        uploadStatus.style.display = "block";
+        uploadStatus.textContent = "✅ รายการนี้บันทึกสำเร็จแล้ว ไม่ต้องกดซ้ำ";
+        setRunUploadOverlay("success", "รายการนี้บันทึกแล้ว", "ระบบพบข้อมูลเดิมและไม่ได้เพิ่มรายการซ้ำ");
+        return toast("รายการนี้บันทึกสำเร็จแล้ว");
+      }
+      const pending = appState.pendingRunUpload?.fingerprint === fingerprint
+        ? appState.pendingRunUpload
+        : (ledgerItem?.id ? ledgerItem : null);
       const clientRunId = pending?.id || createClientRunId(appState.currentUser.code, fingerprint);
       const submissionKey = clientRunId;
       const beforeCount = Number(pending?.beforeCount ?? appState.runs.length);
       appState.pendingRunUpload = { id: clientRunId, beforeCount, fingerprint };
+      saveRunUploadLedgerItem(fingerprint, { id: clientRunId, beforeCount, status: "uploading" });
       appState.isUploadingRun = true;
       appState.uploadStartedAt = Date.now();
       const uploadToken = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
       appState.runUploadToken = uploadToken;
       setButtonLoading(submitButton, true, "กำลังบันทึก กรุณารอ...");
+      setRunFormBusy(true);
       uploadStatus.style.display = "block";
       uploadStatus.textContent = "⏳ กำลังเตรียมข้อมูล กรุณารอ...";
       setRunUploadOverlay("loading", "กำลังบันทึกผล", "กรุณารอสักครู่ ไม่ต้องกดซ้ำ และอย่าปิดหน้านี้");
@@ -4081,15 +4258,10 @@
       }, 5000);
       const uploadWatchdogId = window.setTimeout(() => {
         if (appState.runUploadToken !== uploadToken || !appState.isUploadingRun) return;
-        appState.isUploadingRun = false;
-        appState.uploadStartedAt = 0;
-        appState.runUploadToken = "";
-        setButtonLoading(submitButton, false);
         uploadStatus.style.display = "block";
-        uploadStatus.textContent = "⚠️ ใช้เวลานานผิดปกติ กดบันทึกอีกครั้งได้ ระบบจะตรวจไม่ให้บันทึกซ้ำ";
-        setRunUploadOverlay("error", "การเชื่อมต่อใช้เวลานาน", "กดตกลงแล้วกดบันทึกอีกครั้งได้ ระบบจะตรวจไม่ให้บันทึกซ้ำ");
-        toast("เน็ตหรือรูปใช้เวลานาน กดบันทึกอีกครั้งได้ ระบบจะไม่บันทึกซ้ำ");
-      }, 240000);
+        uploadStatus.textContent = "⏳ การเชื่อมต่อช้า ระบบยังตรวจรายการเดิมอยู่ กรุณาอย่ากดซ้ำ";
+        setRunUploadOverlay("loading", "กำลังตรวจรายการเดิม", "เน็ตอาจช้า แต่ระบบยังทำงานอยู่ กรุณาอย่าปิดหน้าหรือกดซ้ำ");
+      }, 90000);
       try {
         const imageData = file ? await withTimeout(
           getPreparedRunImageData(file),
@@ -4121,9 +4293,8 @@
         renderLeaderboard();
         renderDashboard();
         uploadStatus.textContent = "✅ รับรูปและข้อมูลแล้ว ระบบกำลังบันทึกให้อัตโนมัติ";
-        setRunUploadOverlay("success", "รับข้อมูลแล้ว", "ยอดและประวัติขึ้นแล้ว ระบบกำลังจัดเก็บข้อมูลและรูปให้อัตโนมัติ");
-        toast("รับข้อมูลแล้ว ระบบกำลังบันทึกอัตโนมัติ");
-        const { employee, runs } = await api("addRun", {
+        setRunUploadOverlay("loading", "กำลังจัดเก็บข้อมูล", "ระบบรับข้อมูลแล้วและกำลังตรวจการบันทึกลงชีตและ Google Drive");
+        const { employee, runs, duplicate } = await api("addRun", {
           code: appState.currentUser.code,
           distance,
           date: runDate,
@@ -4135,6 +4306,7 @@
         });
         appState.currentUser = normalizeEmployeeRecord(employee);
         appState.runs = runs;
+        saveRunUploadLedgerItem(fingerprint, { id: clientRunId, beforeCount, status: "success" });
         optimisticSnapshot = null;
         saveCurrentUserSession(appState.currentUser);
         upsertRegisteredUser(appState.currentUser);
@@ -4143,14 +4315,17 @@
         renderDashboard();
         event.target.reset();
         resetRunUploadUi();
-        setRunUploadOverlay("success", "บันทึกสำเร็จแล้ว", `ระบบบันทึกระยะทาง ${fmt.format(distance)} กิโลเมตรเรียบร้อยแล้ว`);
-        toast("บันทึกผลการวิ่งเรียบร้อย");
+        setRunUploadOverlay("success", duplicate ? "ตรวจพบรายการเดิม" : "บันทึกสำเร็จแล้ว", duplicate
+          ? "ระบบพบรายการนี้แล้วและไม่ได้เพิ่มข้อมูลซ้ำ"
+          : `ระบบบันทึกระยะทาง ${fmt.format(distance)} กิโลเมตรเรียบร้อยแล้ว`);
+        toast(duplicate ? "รายการนี้มีอยู่แล้ว ระบบไม่บันทึกซ้ำ" : "บันทึกผลการวิ่งเรียบร้อย");
         refreshRegisteredDataSafely().then(() => {
           renderStats();
           renderLeaderboard();
           renderDashboard();
         });
       } catch (err) {
+        saveRunUploadLedgerItem(fingerprint, { id: clientRunId, beforeCount, status: "retry", message: String(err?.message || "") });
         if (optimisticSnapshot) {
           appState.currentUser = normalizeEmployeeRecord(optimisticSnapshot.user);
           appState.runs = optimisticSnapshot.runs;
@@ -4181,6 +4356,7 @@
           appState.uploadStartedAt = 0;
           appState.runUploadToken = "";
           setButtonLoading(submitButton, false);
+          setRunFormBusy(false);
           updateRunSubmissionWindowUi();
         }
       }

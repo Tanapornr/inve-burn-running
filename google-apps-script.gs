@@ -7,7 +7,7 @@ const CONFIG = {
   REGISTRATION_START: new Date('2026-11-23T00:00:00+07:00'),
   REGISTRATION_END: new Date('2026-11-27T23:59:59+07:00'),
   RUN_START: new Date('2026-12-01T00:00:00+07:00'),
-  RUN_END: new Date('2026-12-20T23:59:59.999+07:00'),
+  RUN_END: new Date('2026-12-24T23:59:59.999+07:00'),
   MAX_RUN_DISTANCE: 100,
   SESSION_TTL_MS: 24 * 60 * 60 * 1000
 };
@@ -71,12 +71,12 @@ function setupSheets() {
   const ss = getSpreadsheet_();
   ensureSheet_(ss, CONFIG.EMPLOYEES_SHEET, ['Emp ID', 'FirstName', 'LastName', 'Department', 'Email', 'Status']);
   ensureSheet_(ss, CONFIG.USERS_SHEET, ['code', 'name', 'department', 'goal', 'passwordHash', 'profilePhotoBase64', 'registeredAt', 'status']);
-  ensureSheet_(ss, CONFIG.RUNS_SHEET, ['id', 'code', 'name', 'department', 'distance', 'date', 'note', 'imageUrl', 'cumulative', 'createdAt', 'reviewStatus', 'reviewNote', 'reviewedAt']);
+  ensureSheet_(ss, CONFIG.RUNS_SHEET, ['id', 'submissionKey', 'code', 'name', 'department', 'distance', 'date', 'note', 'imageUrl', 'cumulative', 'createdAt', 'reviewStatus', 'reviewNote', 'reviewedAt']);
 }
 
 function ensureSetup_() {
   const cache = CacheService.getScriptCache();
-  const cacheKey = 'INVE_SHEETS_READY_SEASON2_V1';
+  const cacheKey = 'INVE_SHEETS_READY_SEASON2_V2';
   if (cache.get(cacheKey)) return;
   setupSheets();
   cache.put(cacheKey, '1', 21600);
@@ -270,6 +270,7 @@ function addRunV2(body) {
         .reduce((sum, row) => sum + Number(row.distance || 0), distance);
       appendObjectRow_(getSheet_(CONFIG.RUNS_SHEET), {
         id: runId,
+        submissionKey,
         code: user.code,
         name: user.name,
         department: user.department,
@@ -432,7 +433,7 @@ function parseRunDate_(value) {
     : new Date(text || new Date());
   if (Number.isNaN(runDate.getTime())) throw new Error('วันที่วิ่งไม่ถูกต้อง');
   if (runDate < CONFIG.RUN_START || runDate > CONFIG.RUN_END) {
-    throw new Error('บันทึกผลได้เฉพาะวันที่ 1 - 20 ธันวาคม 2569');
+    throw new Error('บันทึกผลได้เฉพาะวันที่ 1 - 24 ธันวาคม 2569');
   }
   return runDate;
 }
@@ -441,7 +442,7 @@ function ensureRunSubmissionOpen_() {
   const now = new Date();
   if (now < CONFIG.RUN_START) throw new Error('ระบบยังไม่เปิดรับการอัปโหลดผลวิ่ง');
   if (now > CONFIG.RUN_END) {
-    throw new Error('ปิดรับการอัปโหลดผลวิ่งแล้ว ระบบสิ้นสุดการรับผลเมื่อวันที่ 20 ธันวาคม 2569 เวลา 23.59 น.');
+    throw new Error('ปิดรับการอัปโหลดผลวิ่งแล้ว ระบบสิ้นสุดการรับผลเมื่อวันที่ 24 ธันวาคม 2569 เวลา 23.59 น.');
   }
 }
 
